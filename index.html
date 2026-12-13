@@ -10,7 +10,7 @@
 :root{--bg:#faf8f5;--card:#fff;--ink:#2b2622;--mute:#7a7068;--line:#e9e3db;--red:#d92d20;--redbg:#fef3f2;--ok:#2f7d4f;--okbg:#e8f5ec;--no:#8a5a00;--nobg:#fdf1d8;--buy:#1d5fa8;--buybg:#e6f0fb;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.55}
-.wrap{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+.wrap{max-width:1320px;margin:0 auto;padding:24px 16px 60px}
 h1{font-size:26px;margin:0 0 6px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 16px}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px}
@@ -54,7 +54,8 @@ tr.isrec td:first-child{background:var(--redbg)}
 .star{border:none;background:none;font-size:20px;line-height:1;cursor:pointer;color:#bbb;padding:0 6px 0 0;vertical-align:middle}
 .star.on{color:var(--red)}
 tr.done{background:#f3f8f4}
-@media(min-width:701px){th:nth-child(6),td:nth-child(6){width:34%}th:nth-child(7),td:nth-child(7){width:110px}}
+textarea.inp{resize:none;height:46px;line-height:1.35;display:block}
+@media(min-width:701px){td:first-child,.item{white-space:nowrap}td{vertical-align:middle}th:nth-child(6),td:nth-child(6){width:28%}th:nth-child(7),td:nth-child(7){width:105px;min-width:105px}td:nth-child(7) .inp{min-width:110px}td:nth-child(4) .inp,td:nth-child(5) .inp{min-width:64px}td,th{padding-left:7px;padding-right:7px}.cell{gap:4px}section{overflow-x:auto}}
 #prog{font-weight:700;color:var(--ink)}
 .b-buy{background:var(--buybg);color:var(--buy)}
 /* 저장 링크 버튼 줄 */
@@ -333,7 +334,7 @@ function prog(){
 }
 // 직접 입력 칸 만들기 (col이 있으면 예시 보기 아이콘도 붙인다)
 function inp(i,f,v,ph,col){
-  return '<div class="cell"><input class="inp" data-i="'+i+'" data-f="'+f+'" value="'+esc(v)+'" placeholder="'+esc(ph)+'">'+(col?'<button class="ex" data-i="'+i+'" data-f="'+f+'" data-c="'+col+'" title="예시 보기" aria-label="예시 보기">💡</button>':'')+'</div>';
+  return '<div class="cell">'+(f==='m'?'<textarea class="inp" rows="2" data-i="'+i+'" data-f="'+f+'" placeholder="'+esc(ph)+'">'+esc(v)+'</textarea>':'<input class="inp" data-i="'+i+'" data-f="'+f+'" value="'+esc(v)+'" placeholder="'+esc(ph)+'">')+(col?'<button class="ex" data-i="'+i+'" data-f="'+f+'" data-c="'+col+'" title="예시 보기" aria-label="예시 보기">💡</button>':'')+'</div>';
 }
 // 필터에 맞는 항목만 골라 카테고리별 표로 그리기
 function render(){
