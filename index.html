@@ -20,7 +20,12 @@ h1{font-size:26px;margin:0 0 6px}
 .b-no{background:var(--nobg);color:var(--no)}
 .b-na{background:#eee;color:#777}
 /* 필터 버튼 줄 (스크롤해도 위에 고정) */
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px;padding:4px 0}
+.stick{position:sticky;top:0;background:var(--bg);z-index:5;padding:6px 0 2px;margin-bottom:12px}
+.cats{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;white-space:nowrap}
+.cats button{flex:none;border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer}
+.cats button.on{background:var(--red);color:#fff;border-color:var(--red)}
+.cats .n{opacity:.7;font-size:12px;margin-left:4px}
 .filters button{border:1px solid var(--line);background:var(--card);padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer}
 .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden}
@@ -123,6 +128,8 @@ dialog::backdrop{background:rgba(43,38,34,.4)}
 
 <div class="warn"><b>안전 주의</b> · 카시트는 제조일 5년 이내 + 사고이력 확인이 어려워 <b>메인 카시트는 신품 권장</b>(바구니형만 중고 고려) · 신생아 <b>목튜브(목 두르는 튜브)는 사용 자제</b> 권고 · 방 온도는 22~24도 유지 · 가격·재고는 구매 전에 직접 확인하세요.</div>
 
+<div class="stick">
+<div class="cats" id="cats"></div>
 <div class="filters" id="filters">
  <button data-f="all" class="on">전체</button>
  <button data-f="rec">★ 빨간 표시만</button>
@@ -133,6 +140,7 @@ dialog::backdrop{background:rgba(43,38,34,.4)}
  <button data-f="L">천천히</button>
  <button data-f="O">당근 O</button>
  <button data-f="X">당근 X</button>
+</div>
 </div>
 
 <!-- 내 목록을 링크로 보관하고 다시 불러오는 버튼 -->
@@ -293,6 +301,7 @@ const D=[
 
 const root=document.getElementById('root');
 let filter='all'; // 지금 선택된 필터
+let curCat='all'; // 지금 선택된 카테고리 탭 (all 또는 카테고리 번호)
 // 내가 입력한 값은 이 브라우저(localStorage)에 저장해 둔다
 const KEY='newborn-baby-items-v1';
 let state={};
@@ -340,7 +349,10 @@ function inp(i,f,v,ph,col){
 function render(){
   root.innerHTML='';
   let any=false;
+  // 카테고리 탭: 전체 + 카테고리별 (괄호는 남은 품목 수)
+  document.getElementById('cats').innerHTML='<button data-c="all" class="'+(curCat==='all'?'on':'')+'">전체</button>'+CATS.map((c,ci)=>'<button data-c="'+ci+'" class="'+(curCat===ci?'on':'')+'">'+esc(c)+'<span class="n">'+L.filter((x,i)=>x.r[0]===c&&!gone(i)).length+'</span></button>').join('');
   CATS.forEach((c,ci)=>{
+    if(curCat!=='all'&&curCat!==ci)return;
     let rows=L.map((x,i)=>i).filter(i=>L[i].r[0]===c&&!gone(i));
     rows=rows.filter(i=>(()=>{const v=get(i);return filter==='all'||(filter==='rec'&&v.h)||(filter==='todo'&&!v.c)||(filter==='done'&&v.c)||v.p===filter||v.g===filter})());
     // 전체 보기에서는 항목이 없어도 카테고리를 보여줘서 새로 추가할 수 있게 한다
@@ -428,6 +440,14 @@ document.getElementById('dlgUse').addEventListener('click',()=>{
 });
 // 팝업 바깥(어두운 부분)을 눌러도 닫기
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+// 카테고리 탭을 누르면 그 카테고리만 보여주기
+document.getElementById('cats').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  curCat=b.dataset.c==='all'?'all':+b.dataset.c;
+  render();
+  const r=root.getBoundingClientRect().top+scrollY-document.querySelector('.stick').offsetHeight-8;
+  window.scrollTo({top:Math.max(0,r)});
+});
 // 필터 버튼을 누르면 다시 그리기
 document.getElementById('filters').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
